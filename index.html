@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cancellation decision simulator</title>
+<meta name="claude:search" content="Decision simulator for hotel cancellations. Set contact capacity, contact cost and save rate to compare model-ranked outreach with random outreach.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#17233b;--mut:#5b6880;--bar:#2f5fd0;--hi:#d9822b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101827;--card:#1a2438;--ink:#e8edf6;--mut:#9ba8c0;--bar:#7ea2ff;--hi:#f0a854;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101827;--card:#1a2438;--ink:#e8edf6;--mut:#9ba8c0;--bar:#7ea2ff;--hi:#f0a854;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px}
+h1{margin:0 0 4px;font-size:26px}h2{font-size:15px;margin:0 0 10px}p{margin:0 0 14px;color:var(--mut)}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));margin-bottom:12px}
+.k{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+section,.k div{background:var(--card);border-radius:8px;padding:14px}
+.k b{display:block;font-size:28px}.k span{color:var(--mut)}
+label{display:inline-block;margin:0 10px 10px 0;color:var(--mut);text-transform:capitalize}
+select,button{display:block;font:inherit;padding:5px;background:var(--card);color:var(--ink);border:1px solid var(--mut);border-radius:6px}
+button{display:inline-block}
+.r{display:grid;grid-template-columns:130px 1fr 68px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.r i{display:block;height:14px;background:var(--bar);border-radius:3px}
+svg{width:100%;display:block}text{fill:var(--mut);font-size:11px}
+</style></head><body><main>
+<h1>Whom should the hotel contact?</h1><p>Test period: latest arrivals. Value is price × nights, in the dataset’s currency units. Save rate and cost are assumptions.</p><div id="f"></div><div class="k" id="k"></div><section><h2>Net benefit: model ranking vs random</h2><div id="c"></div></section></main><script>
+const D=[[1000, 1101086, 221239], [2000, 1757115, 442479], [3000, 2220505, 663718], [4000, 2615206, 884957], [5000, 2940117, 1106197], [6000, 3240975, 1327436], [7000, 3511198, 1548676], [8000, 3764253, 1769915], [9000, 3971093, 1991154], [10000, 4167953, 2212394], [11000, 4341165, 2433633], [12000, 4488288, 2654872], [13000, 4623699, 2876112], [14000, 4752313, 3097351], [15000, 4865638, 3318591], [16000, 4952873, 3539830], [17000, 5035438, 3761069], [18000, 5097006, 3982309], [19000, 5142920, 4203548], [20000, 5193424, 4424787], [21000, 5223041, 4646027], [22000, 5241964, 4867266], [23000, 5262204, 5088505]],$=i=>document.getElementById(i);
+const opt=(id,n,a,sel)=>`<label>${n}<select id="${id}">${a.map(v=>`<option${v===sel?' selected':''}>${v}</option>`).join('')}</select></label>`;
+$('f').innerHTML=opt('n','Contact capacity',D.map(r=>r[0]),5000)+opt('s','Save rate %',[5,10,15,20,30],15)+opt('x','Cost per contact',[1,5,10,20,40],5);
+function draw(){const k=+$('n').value,s=$('s').value/100,c=+$('x').value,r=D.find(r=>r[0]===k),f=n=>Math.round(n).toLocaleString('en-US');
+$('k').innerHTML=[['Net benefit, model',f(r[1]*s-c*k)],['Net benefit, random',f(r[2]*s-c*k)],['Extra from model',f((r[1]-r[2])*s)]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+const m=Math.max(1,...D.flatMap(r=>[Math.abs(r[1]*s-c*r[0]),Math.abs(r[2]*s-c*r[0])]));
+$('c').innerHTML=D.filter((r,i)=>i%2===0).map(r=>['model','random'].map((n,j)=>{const v=r[j+1]*s-c*r[0];return `<div class="r"><span>${f(r[0])} ${n}</span><span><i style="width:${Math.max(0,100*v/m)}%;${j?'background:var(--hi)':''}"></i></span><span>${f(v)}</span></div>`}).join('')).join('')}
+document.querySelectorAll('select').forEach(e=>e.onchange=draw);draw();
+</script></body></html>
